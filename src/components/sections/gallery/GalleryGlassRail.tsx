@@ -1,5 +1,5 @@
-import { useRef, type ReactNode } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import HorizontalScrollSection from "@/components/animation/HorizontalScrollSection";
@@ -16,6 +16,7 @@ type GalleryGlassRailProps = {
   title?: string;
   description?: string;
   items?: Work[];
+  variant?: "rail" | "showcase";
   ariaLabel?: string;
   className?: string;
 };
@@ -33,6 +34,104 @@ const GlassItem = ({ reduce, className, children }: { reduce: boolean; className
   );
 };
 
+const GlassShowcase = ({
+  items,
+  reduce,
+  kit,
+}: {
+  items: Work[];
+  reduce: boolean;
+  kit: ReturnType<typeof useKitMotion>;
+}) => {
+  const showcaseRef = useRef<HTMLDivElement>(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onChange = (event: MediaQueryListEvent) => setIsDesktop(event.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: showcaseRef,
+    offset: ["start end", "end start"],
+  });
+  const sideY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [26, -18]);
+  const centerY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [-12, -46]);
+  const useParallax = !reduce && isDesktop;
+
+  return (
+    <div
+      ref={showcaseRef}
+      className="mt-[clamp(2.5rem,5vw,4.5rem)] flex snap-x snap-mandatory gap-5 overflow-x-auto pt-3 pb-6 md:grid md:grid-cols-3 md:items-start md:gap-[clamp(1.25rem,3vw,2.75rem)] md:overflow-visible md:pb-0 md:pt-8"
+    >
+      {items.map((item, index) => {
+        const isCenter = index === 1;
+        return (
+          <motion.div
+            key={item.imageSrc}
+            style={useParallax ? { y: isCenter ? centerY : sideY } : undefined}
+            className={cn(
+              "w-[76vw] max-w-[20.5rem] shrink-0 snap-center md:w-full md:max-w-none",
+              isCenter && "md:z-10",
+            )}
+          >
+            <motion.figure
+              initial={reduce ? { opacity: 1, y: 0 } : { opacity: 0, y: isDesktop ? 36 : 0 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: kit.slow, ease: kit.ease, delay: index * 0.1 }}
+              className="group relative flex w-full flex-col gap-4"
+            >
+              <div className="relative mx-auto w-full max-w-[21rem] md:max-w-[22rem]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-3 rounded-[2.2rem] opacity-0 blur-2xl transition-opacity duration-700 ease-[var(--ease-out)] group-hover:opacity-45"
+                  style={{
+                    background: "radial-gradient(65% 60% at 50% 50%, color-mix(in srgb, var(--glow-mid) 65%, transparent) 0%, transparent 72%)",
+                  }}
+                />
+                <div
+                  className={cn(
+                    "kit-card relative overflow-hidden rounded-[clamp(1.35rem,2.2vw,1.9rem)] p-[clamp(0.4rem,0.7vw,0.6rem)] transition-transform duration-500 ease-[var(--ease-out)] group-hover:-translate-y-1.5",
+                    isCenter && "border-[color-mix(in_srgb,var(--accent)_35%,var(--foreground)_14%)]",
+                  )}
+                >
+                  <div className="relative aspect-[852/1846] w-full overflow-hidden rounded-[clamp(0.95rem,1.6vw,1.35rem)] bg-deep">
+                    <MotionMedia
+                      src={item.imageSrc}
+                      alt={item.imageAlt ?? item.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 size-full object-cover object-top transition-transform duration-700 ease-[var(--ease-out)] group-hover:scale-[1.02]"
+                    />
+                  </div>
+                </div>
+              </div>
+              {(item.meta || item.title) && (
+                <figcaption className="mx-auto flex w-full max-w-[21rem] items-baseline justify-between gap-4 border-t border-border pt-3.5 md:max-w-[22rem]">
+                  <p className="min-w-0 text-[length:var(--text-small)] leading-[1.35] text-foreground [overflow-wrap:anywhere]">
+                    {item.title}
+                  </p>
+                  {item.meta && (
+                    <p className="shrink-0 whitespace-nowrap text-[length:var(--text-label)] tabular-nums text-muted-foreground">
+                      {item.meta}
+                    </p>
+                  )}
+                </figcaption>
+              )}
+            </motion.figure>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+};
+
 const GalleryGlassRail = ({
   tag = "Collection",
   title = "Recent work",
@@ -43,6 +142,7 @@ const GalleryGlassRail = ({
     { title: "Amber set", meta: "Commission, 2025", imageSrc: px(26348192) },
     { title: "Plinth candle", meta: "Object, 2025", imageSrc: px(12336392) },
   ],
+  variant = "rail",
   ariaLabel,
   className,
 }: GalleryGlassRailProps) => {
@@ -59,6 +159,17 @@ const GalleryGlassRail = ({
       <motion.div aria-hidden="true" initial={reduce ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true, margin: "0px 0px -6% 0px" }} transition={{ duration: kit.slow, ease: kit.ease }} className="mt-[clamp(1.5rem,3vw,3rem)] h-px origin-left bg-border" />
     </>
   );
+
+  if (variant === "showcase") {
+    return (
+      <section data-scene aria-label={ariaLabel ?? title} className={cn("relative overflow-x-clip py-[var(--section-space)] text-foreground", className)}>
+        <div className="mx-auto w-[var(--container)]">
+          {header}
+          <GlassShowcase items={items} reduce={!!reduce} kit={kit} />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section data-scene aria-label={ariaLabel ?? title} className={cn("relative overflow-x-clip pb-[var(--section-space)] text-foreground", className)}>

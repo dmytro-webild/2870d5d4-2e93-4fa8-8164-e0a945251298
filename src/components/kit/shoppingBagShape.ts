@@ -291,6 +291,248 @@ const createHangTagShape = (w: number, h: number, shoulder: number, r: number) =
   return s;
 };
 
+const createBrandLogoTexture = (): THREE.CanvasTexture => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const segments = [
+      { text: "$", color: "#39ff14" },
+      { text: "upplyYour", color: "#ffffff" },
+      { text: "D", color: "#e70000" },
+      { text: "emand", color: "#ffffff" },
+    ];
+    let fontSize = 112;
+    const setFont = (size: number) => {
+      ctx.font = `700 ${size}px "Geist", "Inter", "Helvetica Neue", Arial, sans-serif`;
+    };
+    setFont(fontSize);
+    const fullText = segments.map((seg) => seg.text).join("");
+    let totalW = ctx.measureText(fullText).width;
+    const maxW = canvas.width * 0.92;
+    if (totalW > maxW) {
+      fontSize = Math.floor((fontSize * maxW) / totalW);
+      setFont(fontSize);
+      totalW = ctx.measureText(fullText).width;
+    }
+
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+
+    const startX = (canvas.width - totalW) / 2;
+    const centerY = canvas.height / 2 + 2;
+
+    // Subtle dark backing shadow pass so text reads razor sharp over glass highlights
+    let x = startX;
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.88)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 3;
+    for (const seg of segments) {
+      ctx.fillStyle = seg.color;
+      ctx.fillText(seg.text, x, centerY);
+      x += ctx.measureText(seg.text).width;
+    }
+    ctx.restore();
+
+    // Crisp luminous top pass
+    x = startX;
+    for (const seg of segments) {
+      ctx.fillStyle = seg.color;
+      ctx.shadowColor = seg.color === "#39ff14" ? "rgba(57, 255, 20, 0.65)" : seg.color === "#e70000" ? "rgba(231, 0, 0, 0.55)" : "rgba(255, 255, 255, 0.25)";
+      ctx.shadowBlur = seg.color === "#ffffff" ? 4 : 14;
+      ctx.fillText(seg.text, x, centerY);
+      x += ctx.measureText(seg.text).width;
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+};
+
+const createDollarBillTexture = (): THREE.CanvasTexture => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 640;
+  canvas.height = 280;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const W = canvas.width;
+    const H = canvas.height;
+
+    // Rich bank-note paper base
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#1c542e");
+    bg.addColorStop(0.5, "#2d8347");
+    bg.addColorStop(1, "#184727");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle paper grain striations
+    ctx.fillStyle = "rgba(180, 255, 195, 0.05)";
+    for (let y = 0; y < H; y += 6) {
+      ctx.fillRect(0, y, W, 2);
+    }
+
+    // Crisp outer mint border
+    ctx.strokeStyle = "#d9ffe0";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(12, 12, W - 24, H - 24);
+
+    // Engraved dark inner frame
+    ctx.strokeStyle = "#0e2d17";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(24, 24, W - 48, H - 48);
+
+    // Fine inner mint filigree border
+    ctx.strokeStyle = "#7cf296";
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(32, 32, W - 64, H - 64);
+
+    // Side wing engraved horizontal bands
+    ctx.strokeStyle = "rgba(217, 255, 224, 0.35)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+      const y = 78 + i * 24;
+      ctx.beginPath();
+      ctx.moveTo(52, y);
+      ctx.lineTo(192, y);
+      ctx.moveTo(W - 192, y);
+      ctx.lineTo(W - 52, y);
+      ctx.stroke();
+    }
+
+    // Left and right circular treasury seals
+    const drawSeal = (cx: number, cy: number, r: number, stroke: string) => {
+      ctx.save();
+      ctx.fillStyle = "rgba(14, 45, 23, 0.65)";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(217, 255, 224, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawSeal(148, H / 2, 34, "#6dff8c");
+    drawSeal(W - 148, H / 2, 34, "#6dff8c");
+
+    // Center oval portrait medallion with bold $ emblem
+    ctx.save();
+    ctx.fillStyle = "#10351c";
+    ctx.beginPath();
+    ctx.ellipse(W / 2, H / 2, 74, 92, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#d9ffe0";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.strokeStyle = "#39ff14";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(W / 2, H / 2, 62, 80, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "#eaffed";
+    ctx.font = `700 112px "Geist", "Inter", Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(57, 255, 20, 0.55)";
+    ctx.shadowBlur = 12;
+    ctx.fillText("$", W / 2, H / 2 + 5);
+    ctx.restore();
+
+    // Corner "100" medallions
+    const corners: [number, number][] = [
+      [74, 62],
+      [W - 74, 62],
+      [74, H - 62],
+      [W - 74, H - 62],
+    ];
+    ctx.font = `700 34px "Geist", "Inter", Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const [cx, cy] of corners) {
+      ctx.fillStyle = "#10351c";
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 40, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#9effb0";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = "#eaffed";
+      ctx.fillText("100", cx, cy + 2);
+    }
+
+    // Top & bottom banner labels seated inside opaque engraved bands so border lines never cross the text
+    const drawBanner = (label: string, topY: number, height: number) => {
+      ctx.font = `700 13px "Inter", "Helvetica Neue", Arial, sans-serif`;
+      const bandW = ctx.measureText(label).width + 32;
+      const bandX = (W - bandW) / 2;
+      ctx.fillStyle = "#10351c";
+      ctx.fillRect(bandX, topY, bandW, height);
+      ctx.strokeStyle = "#7cf296";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(bandX, topY, bandW, height);
+      ctx.fillStyle = "rgba(234, 255, 237, 0.92)";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, W / 2, topY + height / 2 + 0.5);
+    };
+    drawBanner("RESERVE NOTE", 17, 18);
+    drawBanner("ONE HUNDRED", H - 35, 18);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+};
+
+const createBillEdgeTexture = (): THREE.CanvasTexture => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    for (let y = 0; y < canvas.height; y++) {
+      const stripe = y % 4;
+      ctx.fillStyle = stripe === 0 ? "#dcf5de" : stripe === 1 ? "#8fbe94" : stripe === 2 ? "#4a7a52" : "#224a2b";
+      ctx.fillRect(0, y, canvas.width, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+};
+
+const buildCurvedBillGeo = (w: number, h: number, bend: number, twist: number): THREE.BufferGeometry => {
+  const geo = new THREE.PlaneGeometry(w, h, 20, 6);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const nx = x / (w * 0.5);
+    const ny = y / (h * 0.5);
+    const z = bend * Math.sin(nx * Math.PI * 0.85) + twist * nx * ny;
+    pos.setZ(i, z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+};
+
 const buildShoppingBag = (glass: THREE.Material, core: THREE.Material): FacetBuilt => {
   const root = new THREE.Group();
   const SEGS = 80;
@@ -322,6 +564,32 @@ const buildShoppingBag = (glass: THREE.Material, core: THREE.Material): FacetBui
   const bodyMesh = new THREE.Mesh(buildClosedLoft(bodyStations, SEGS), glass);
   const bodyGroup = new THREE.Group();
   bodyGroup.add(bodyMesh);
+
+  // Centered $upplyYourDemand brand mark mounted flush along the front and back tapered walls
+  const logoTex = createBrandLogoTexture();
+  const logoMat = new THREE.MeshBasicMaterial({
+    map: logoTex,
+    transparent: true,
+    depthWrite: false,
+    toneMapped: false,
+    side: THREE.FrontSide,
+  });
+  const logoY = -0.10;
+  const logoTilt = Math.atan2(TOP_HD - BOTTOM_HD, BAG_H);
+  const logoGeo = new THREE.PlaneGeometry(1.26, 0.315);
+  const logoOffsetZ = depthAt(logoY) + 0.018;
+
+  for (const side of [1, -1] as const) {
+    const mount = new THREE.Group();
+    if (side === -1) mount.rotation.y = Math.PI;
+    const logoMesh = new THREE.Mesh(logoGeo, logoMat);
+    logoMesh.position.set(0, logoY, logoOffsetZ);
+    logoMesh.rotation.x = logoTilt;
+    logoMesh.renderOrder = 3;
+    mount.add(logoMesh);
+    bodyGroup.add(mount);
+  }
+
   const bodyPart = fly(bodyGroup);
 
   // 2. Folded top collar cuff (catches crisp studio specular rim lights)
@@ -368,38 +636,117 @@ const buildShoppingBag = (glass: THREE.Material, core: THREE.Material): FacetBui
   const frontHandlePart = fly(frontHandleGroup);
   const backHandlePart = fly(backHandleGroup);
 
-  // 4. Glowing inner resell parcel (floats gently inside the glass bag and rises on hover/tap!)
-  const parcelGroup = new THREE.Group();
-  const parcelGeo = new THREE.ExtrudeGeometry(createRoundedRectShape(0.76, 0.76, 0.08), {
-    depth: 0.30,
-    bevelEnabled: true,
-    bevelThickness: 0.035,
-    bevelSize: 0.035,
-    bevelSegments: 3,
-    curveSegments: 12,
-  });
-  parcelGeo.center();
-  const parcelBox = new THREE.Mesh(parcelGeo, core);
-  parcelBox.position.set(0, -0.18, 0);
-  parcelBox.rotation.set(0.04, 0.14, -0.05);
-  parcelGroup.add(parcelBox);
+  // 4. Banded stack of dollar bills + loose fanned bills rising out of the bag opening
+  const cashGroup = new THREE.Group();
+  const billTex = createDollarBillTexture();
+  const billEdgeTex = createBillEdgeTexture();
 
-  // Secondary smaller glowing cube peeking closer to the top opening
-  const miniGeo = new THREE.ExtrudeGeometry(createRoundedRectShape(0.42, 0.34, 0.05), {
-    depth: 0.18,
-    bevelEnabled: true,
-    bevelThickness: 0.025,
-    bevelSize: 0.025,
-    bevelSegments: 3,
-    curveSegments: 10,
+  const billFaceMat = new THREE.MeshStandardMaterial({
+    map: billTex,
+    emissive: 0xffffff,
+    emissiveMap: billTex,
+    emissiveIntensity: 0.42,
+    roughness: 0.58,
+    metalness: 0.06,
   });
-  miniGeo.center();
-  const miniBox = new THREE.Mesh(miniGeo, core);
-  miniBox.position.set(0.10, 0.36, -0.02);
-  miniBox.rotation.set(-0.08, -0.24, 0.14);
-  parcelGroup.add(miniBox);
+  const looseBillMat = new THREE.MeshStandardMaterial({
+    map: billTex,
+    emissive: 0xffffff,
+    emissiveMap: billTex,
+    emissiveIntensity: 0.48,
+    roughness: 0.52,
+    metalness: 0.05,
+    side: THREE.DoubleSide,
+  });
+  const billEdgeMat = new THREE.MeshStandardMaterial({
+    map: billEdgeTex,
+    emissive: 0x3b8f4e,
+    emissiveIntensity: 0.25,
+    roughness: 0.78,
+    metalness: 0.02,
+  });
 
-  const parcelPart = fly(parcelGroup);
+  // Main banded stack nestled inside the upper bag cavity
+  const stackAssembly = new THREE.Group();
+  const stackW = 0.86;
+  const stackH = 0.40;
+  const stackD = 0.16;
+  const stackMesh = new THREE.Mesh(new THREE.BoxGeometry(stackW, stackH, stackD), [
+    billEdgeMat,
+    billEdgeMat,
+    billEdgeMat,
+    billEdgeMat,
+    billFaceMat,
+    billFaceMat,
+  ]);
+  stackAssembly.add(stackMesh);
+
+  // Crisp glowing paper currency strap wrapped around the middle of the stack
+  const strapMat = new THREE.MeshStandardMaterial({
+    color: 0xeaffed,
+    emissive: 0x39ff14,
+    emissiveIntensity: 0.22,
+    roughness: 0.45,
+    metalness: 0.1,
+  });
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.15, stackH + 0.014, stackD + 0.014), strapMat);
+  stackAssembly.add(strap);
+
+  const strapStripe = new THREE.Mesh(new THREE.BoxGeometry(0.032, stackH + 0.018, stackD + 0.018), core);
+  stackAssembly.add(strapStripe);
+
+  stackAssembly.position.set(0, 0.26, 0);
+  stackAssembly.rotation.set(-0.08, 0.08, -0.05);
+  cashGroup.add(stackAssembly);
+
+  // Four curved loose dollar bills fanning gracefully out of the top rim
+  type FanBill = {
+    mesh: THREE.Mesh;
+    baseY: number;
+    baseX: number;
+    baseZ: number;
+    baseRX: number;
+    baseRY: number;
+    baseRZ: number;
+    liftY: number;
+    spreadX: number;
+    spreadZ: number;
+    tiltZ: number;
+    phase: number;
+  };
+
+  const billGeoA = buildCurvedBillGeo(0.84, 0.37, 0.065, 0.025);
+  const billGeoB = buildCurvedBillGeo(0.80, 0.35, -0.055, -0.022);
+
+  const fanSpecs: Omit<FanBill, "mesh">[] = [
+    { baseY: 0.64, baseX: -0.14, baseZ: 0.04, baseRX: -0.16, baseRY: 0.14, baseRZ: 0.32, liftY: 0.36, spreadX: -0.14, spreadZ: 0.06, tiltZ: 0.18, phase: 0.2 },
+    { baseY: 0.72, baseX: 0.12, baseZ: -0.03, baseRX: 0.12, baseRY: -0.16, baseRZ: -0.28, liftY: 0.44, spreadX: 0.15, spreadZ: -0.05, tiltZ: -0.20, phase: 1.4 },
+    { baseY: 0.80, baseX: -0.02, baseZ: 0.01, baseRX: -0.06, baseRY: 0.24, baseRZ: 0.10, liftY: 0.56, spreadX: -0.04, spreadZ: 0.08, tiltZ: 0.12, phase: 2.5 },
+    { baseY: 0.90, baseX: 0.05, baseZ: -0.04, baseRX: 0.18, baseRY: -0.10, baseRZ: -0.14, liftY: 0.68, spreadX: 0.09, spreadZ: -0.07, tiltZ: -0.24, phase: 3.7 },
+  ];
+
+  const fanBills: FanBill[] = fanSpecs.map((spec, idx) => {
+    const mesh = new THREE.Mesh(idx % 2 === 0 ? billGeoA : billGeoB, looseBillMat);
+    mesh.position.set(spec.baseX, spec.baseY, spec.baseZ);
+    mesh.rotation.set(spec.baseRX, spec.baseRY, spec.baseRZ);
+    cashGroup.add(mesh);
+    return { mesh, ...spec };
+  });
+
+  // Second smaller crisp bill stack resting slightly deeper so the lower bag reads full
+  const lowerStack = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.34, 0.14), [
+    billEdgeMat,
+    billEdgeMat,
+    billEdgeMat,
+    billEdgeMat,
+    billFaceMat,
+    billFaceMat,
+  ]);
+  lowerStack.position.set(0.03, -0.32, -0.03);
+  lowerStack.rotation.set(0.06, -0.14, 0.09);
+  cashGroup.add(lowerStack);
+
+  const parcelPart = fly(cashGroup);
 
   // 5. Retail hang-tag dangling from the front-right handle anchor
   const tagPivot = new THREE.Group();
@@ -476,13 +823,23 @@ const buildShoppingBag = (glass: THREE.Material, core: THREE.Material): FacetBui
       // Folded collar lifts slightly to match
       collarGroup.position.y = b * 0.06;
 
-      // Glowing inner parcel rises gracefully out of the bag on hover/tap
-      const idleBob = Math.sin(t * 1.3) * 0.045;
-      parcelBox.position.y = -0.18 + idleBob + b * 0.56;
-      parcelBox.rotation.y = 0.14 + Math.sin(t * 0.6) * 0.10 + b * 0.35;
-      miniBox.position.y = 0.36 + Math.sin(t * 1.7 + 0.8) * 0.055 + b * 0.72;
-      miniBox.rotation.y = -0.24 + t * 0.45 * (0.2 + b);
-      miniBox.rotation.z = 0.14 + Math.sin(t * 1.2) * 0.06 - b * 0.18;
+      // Main banded stack lifts cleanly upward out of the glass bag on hover/tap
+      stackAssembly.position.y = 0.26 + Math.sin(t * 1.3) * 0.032 + b * 0.36;
+      stackAssembly.rotation.y = 0.08 + Math.sin(t * 0.65) * 0.08 + b * 0.18;
+      stackAssembly.rotation.z = -0.05 + Math.cos(t * 0.9) * 0.03;
+
+      lowerStack.position.y = -0.32 + Math.sin(t * 1.1 + 0.6) * 0.022 + b * 0.22;
+
+      // Loose curved dollar bills gently bob at rest, then burst and fan wider on hover/tap
+      for (const bill of fanBills) {
+        const flutter = Math.sin(t * 1.65 + bill.phase) * (0.035 + b * 0.045);
+        bill.mesh.position.x = bill.baseX + bill.spreadX * b + Math.cos(t * 1.1 + bill.phase) * 0.015 * b;
+        bill.mesh.position.y = bill.baseY + bill.liftY * b + flutter;
+        bill.mesh.position.z = bill.baseZ + bill.spreadZ * b;
+        bill.mesh.rotation.x = bill.baseRX + Math.sin(t * 1.35 + bill.phase) * 0.06;
+        bill.mesh.rotation.y = bill.baseRY + Math.cos(t * 1.05 + bill.phase) * (0.05 + b * 0.18);
+        bill.mesh.rotation.z = bill.baseRZ + bill.tiltZ * b + Math.sin(t * 1.2 + bill.phase) * 0.04;
+      }
     },
   };
 };
@@ -490,7 +847,7 @@ const buildShoppingBag = (glass: THREE.Material, core: THREE.Material): FacetBui
 export const SHOPPING_BAG_SHAPE: FacetShapeDef = {
   id: "shopping-bag",
   label: "Shopping Bag",
-  alt: "A glass shopping bag with a glowing package inside, representing local reselling. Hover or tap to open it.",
+  alt: "A glass shopping bag with $upplyYourDemand across the center and a stack of dollar bills fanning out of the top. Hover or tap to lift the cash higher.",
   industries: ["reselling", "ecommerce", "retail", "shopping"],
   build: buildShoppingBag,
 };
