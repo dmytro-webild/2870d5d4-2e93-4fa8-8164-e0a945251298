@@ -48,51 +48,28 @@ export default function HomePage() {
 
       <div id="shop" data-webild-section="GalleryGlassRail" data-webild-section-id="GalleryGlassRail-1" data-section="shop">
         <GalleryGlassRail
-          tag="The Blueprint"
-          title="Master Local Reselling Step By Step"
-          description="Unpack the exact framework to find, test, and flip products locally starting with a one-time $70 CAD investment."
+          variant="showcase"
+          tag="Inbox Demand"
+          title="This Can Be You."
+          description="One listing, back-to-back buyer messages. Learn the exact local reselling process behind steady demand. Results vary."
           items={[
             {
-              title: "Product Research Method",
-              meta: "Module 01",
-              imageSrc: "https://img.b2bpic.net/free-photo/top-view-school-supplies-dark-surface_179666-46983.jpg",
-              imageAlt: "Top view of school supplies on dark surface",
-              href: "https://payhip.com/b/PiYLk"
+              title: "Buyer inquiries rolling in",
+              meta: "8:28 AM",
+              imageSrc: "https://storage.googleapis.com/webild/users/user_3N1qSyLOXzxsWj69X808jDeWpSI/uploaded-1798408308455-1ytaw1aj.png",
+              imageAlt: "Marketplace inbox screenshot showing multiple buyer messages for a Coach Tabby 26 listing at 8:28 am"
             },
             {
-              title: "Demand Testing System",
-              meta: "Module 02",
-              imageSrc: "https://img.b2bpic.net/free-photo/high-angle-bullet-journal-keyboard_23-2149740042.jpg",
-              imageAlt: "High angle bullet journal and keyboard",
-              href: "https://payhip.com/b/PiYLk"
+              title: "Back-to-back messages",
+              meta: "8:29 AM",
+              imageSrc: "https://storage.googleapis.com/webild/users/user_3N1qSyLOXzxsWj69X808jDeWpSI/uploaded-1798408308452-prbi7sq1.png",
+              imageAlt: "Marketplace inbox screenshot showing back-to-back buyer messages for a Coach Tabby 26 listing at 8:29 am"
             },
             {
-              title: "Supplier Message Scripts",
-              meta: "Module 03",
-              imageSrc: "https://img.b2bpic.net/free-photo/bible-laptop-online-bible-study-concept-religion-concept_169016-66743.jpg",
-              imageAlt: "Bible and laptop Online Bible study concept Religion concept",
-              href: "https://payhip.com/b/PiYLk"
-            },
-            {
-              title: "Listing & Pricing Guide",
-              meta: "Module 04",
-              imageSrc: "https://img.b2bpic.net/free-photo/physical-paper-book-background-closeup_58702-6782.jpg",
-              imageAlt: "Physical paper book over background closeup",
-              href: "https://payhip.com/b/PiYLk"
-            },
-            {
-              title: "Local Safety Checklist",
-              meta: "Module 05",
-              imageSrc: "https://img.b2bpic.net/free-photo/books-stack-with-copy-space_23-2148898280.jpg",
-              imageAlt: "stack of old books",
-              href: "https://payhip.com/b/PiYLk"
-            },
-            {
-              title: "30-Day Launch Roadmap",
-              meta: "Module 06",
-              imageSrc: "https://img.b2bpic.net/free-photo/marker-pens-near-notebook-with-sticky-note_23-2147846322.jpg",
-              imageAlt: "Marker pens near notebook with sticky note",
-              href: "https://payhip.com/b/PiYLk"
+              title: "Still coming through",
+              meta: "8:31 AM",
+              imageSrc: "https://storage.googleapis.com/webild/users/user_3N1qSyLOXzxsWj69X808jDeWpSI/uploaded-1798408308454-dfuuv8qr.png",
+              imageAlt: "Marketplace inbox screenshot showing continued buyer messages for a Coach Tabby 26 listing at 8:31 am"
             }
           ]}
         />
