@@ -52,6 +52,12 @@ export default function HomePage() {
           tag="Inbox Demand"
           title="This Can Be You."
           description="One listing, back-to-back buyer messages. Learn the exact local reselling process behind steady demand. Results vary."
+          caption={
+            <>
+              This one product got me all these texts. Imagine all the other hitters.{" "}
+              <strong className="font-black text-foreground">This can be you</strong>
+            </>
+          }
           items={[
             {
               title: "Buyer inquiries rolling in",

@@ -3,6 +3,7 @@ import { motion, useInView, useReducedMotion, useScroll, useTransform } from "mo
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import HorizontalScrollSection from "@/components/animation/HorizontalScrollSection";
+import BlurReveal from "@/components/kit/BlurReveal";
 import IndentTitle from "@/components/kit/IndentTitle";
 import { useImageReady, useKitMotion } from "@/components/kit/kitMotion";
 import { MotionMedia } from "@/components/kit/Media";
@@ -15,6 +16,7 @@ type GalleryGlassRailProps = {
   tag?: string;
   title?: string;
   description?: string;
+  caption?: ReactNode;
   items?: Work[];
   variant?: "rail" | "showcase";
   ariaLabel?: string;
@@ -136,6 +138,7 @@ const GalleryGlassRail = ({
   tag = "Collection",
   title = "Recent work",
   description = "Pieces from the last two seasons, each cast in a run of fifty or fewer.",
+  caption,
   items = [
     { title: "Stoneware vase", meta: "Object, 2026", imageSrc: px(4207892) },
     { title: "Two vessels", meta: "Edition, 2026", imageSrc: px(6767787) },
@@ -166,6 +169,13 @@ const GalleryGlassRail = ({
         <div className="mx-auto w-[var(--container)]">
           {header}
           <GlassShowcase items={items} reduce={!!reduce} kit={kit} />
+          {caption && (
+            <BlurReveal className="mt-[clamp(3rem,6vw,5rem)] border-t border-border pt-[clamp(1.5rem,3vw,2.25rem)] text-center">
+              <p className="mx-auto max-w-[44rem] text-balance font-sans text-[length:var(--text-h3)] font-normal leading-[1.35] text-muted-foreground">
+                {caption}
+              </p>
+            </BlurReveal>
+          )}
         </div>
       </section>
     );
