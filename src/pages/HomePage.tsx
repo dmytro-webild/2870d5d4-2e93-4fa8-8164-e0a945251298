@@ -7,6 +7,7 @@ import PricingGlassColumns from "@/components/sections/pricing/PricingGlassColum
 import FaqCrossAccordion from "@/components/sections/faq/FaqCrossAccordion";
 import FacetGlowBackdrop from "@/components/kit/FacetGlowBackdrop";
 import LoaderGlowRise from "@/components/loaders/LoaderGlowRise";
+import { SHOPPING_BAG_SHAPE } from "@/components/kit/shoppingBagShape";
 
 export default function HomePage() {
   return (
@@ -40,7 +41,7 @@ export default function HomePage() {
           statement="Learn to find, test and flip products locally."
           label="Reselling Blueprint"
           description="Learn to find, test and flip real products locally, starting small."
-          shape="cube"
+          shapeDef={SHOPPING_BAG_SHAPE}
           introDelay={1.3}
         />
       </div>
@@ -105,30 +106,22 @@ export default function HomePage() {
             {
               quote: "The supplier message templates saved me hours of drafting. I landed my first local deal within three days of reading the blueprint.",
               name: "Jessica Webb",
-              role: "Local Reseller",
-              imageSrc: "https://img.b2bpic.net/free-photo/smiling-young-woman-denim-jacket-sitting-living-room-sofa_1308-189086.jpg",
-              imageAlt: "Smiling young woman in denim jacket sitting on a living room sofa"
+              role: "Local Reseller"
             },
             {
               quote: "Following the 30-day launch plan gave me a clear step-by-step structure. The local demand testing method prevented me from buying bad inventory.",
               name: "Caleb Price",
-              role: "Beginner Reseller",
-              imageSrc: "https://img.b2bpic.net/free-photo/arab-man-with-beard-standing-bricks-wall-background-with-happy-cool-smile-face-lucky-person_839833-31933.jpg",
-              imageAlt: "Arab man with beard standing over bricks wall background with a happy and cool smile on face lucky person"
+              role: "Beginner Reseller"
             },
             {
               quote: "The product research framework made it simple to spot profitable items in my city. Starting with just $70 CAD was the best decision.",
               name: "Katie Walsh",
-              role: "Side Hustler",
-              imageSrc: "https://img.b2bpic.net/free-photo/pretty-smiling-redhead-female-student-girl-leaning-bookshelf_197531-22952.jpg",
-              imageAlt: "Pretty smiling redhead female student, girl leaning on a bookshelf."
+              role: "Side Hustler"
             },
             {
               quote: "Having the safety checklist and listing tips gave me full confidence when meeting local buyers. The PDF guide is straightforward and practical.",
               name: "Callum Hayes",
-              role: "Reselling Student",
-              imageSrc: "https://img.b2bpic.net/free-photo/man-standing-smiling_1187-3162.jpg",
-              imageAlt: "Man standing smiling"
+              role: "Reselling Student"
             }
           ]}
         />
@@ -137,32 +130,20 @@ export default function HomePage() {
       <div id="contact" data-webild-section="ContactGlassForm" data-webild-section-id="ContactGlassForm-1" data-section="contact">
         <ContactGlassForm
           title="You're Not Doing This Alone."
-          fields={[
+          notes={[
             {
-              name: "name",
-              label: "Your Name",
-              type: "text",
-              placeholder: "Enter your full name"
+              label: "01 · Inside the PDF",
+              title: "Contact info included",
+              description: "My contact info is on the PDF in case you get stuck or need any help."
             },
             {
-              name: "email",
-              label: "Email Address",
-              type: "email",
-              placeholder: "hello@example.com"
-            },
-            {
-              name: "message",
-              label: "Your Question",
-              type: "textarea",
-              placeholder: "Ask me anything about reselling"
+              label: "02 · Direct Support",
+              title: "Lifetime access directly to me",
+              description: "Reach out anytime you have a question as you build your reselling side hustle."
             }
           ]}
-          buttonText="Get Personal Help"
-          successText="Message sent! I will reply to your reselling question within 24 hours."
           imageSrc="https://img.b2bpic.net/free-photo/books-imagination-still-life_23-2149082144.jpg"
           imageAlt="Books and imagination still life"
-          sendingText="Sending message..."
-          errorText="Could not send message. Please try again."
         />
       </div>
 
