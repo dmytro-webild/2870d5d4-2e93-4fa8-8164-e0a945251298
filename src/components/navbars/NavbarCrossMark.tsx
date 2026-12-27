@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
+import BrandText from "@/components/kit/BrandText";
 import useMenuDialog from "@/components/kit/useMenuDialog";
 
 type NavbarCrossMarkProps = {
@@ -48,7 +49,9 @@ export default function NavbarCrossMark({
               <svg viewBox="0 0 12 12" aria-hidden="true" className="size-[13px]">
                 <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.6" />
               </svg>
-              <p className="whitespace-nowrap">{brand}</p>
+              <p className="whitespace-nowrap">
+                <BrandText text={brand} />
+              </p>
             </>
           )}
         </a>

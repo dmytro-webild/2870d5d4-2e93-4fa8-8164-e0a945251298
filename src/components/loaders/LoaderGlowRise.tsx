@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionTemplate, useMotionValue, useReducedMotion } from "motion/react";
+import BrandText from "@/components/kit/BrandText";
 import { introSignal } from "@/components/kit/introSignal";
 
 type LoaderGlowRiseProps = {
@@ -92,7 +93,7 @@ export default function LoaderGlowRise({ wordmark = ["Facet"], introDelay = 1.3,
             transition={{ duration: introDelay, times: [0, 0.3, 0.75, 1], ease: EASE }}
             className="whitespace-nowrap text-[length:var(--text-label)] uppercase leading-[1] tracking-[0.3em] text-muted-foreground"
           >
-            {brand}
+            <BrandText text={brand} />
           </motion.p>
         </div>
       )}

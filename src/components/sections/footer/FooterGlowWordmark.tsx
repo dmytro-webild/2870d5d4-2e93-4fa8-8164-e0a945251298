@@ -1,5 +1,8 @@
 import { Fragment } from "react";
+import BrandText from "@/components/kit/BrandText";
 import FitText from "@/components/library/osmo/utilities/FitText";
+
+const BRAND_WORDMARK_TEST = /\$upply|Demand/i;
 
 type FooterGlowWordmarkProps = {
   brand?: string;
@@ -24,6 +27,8 @@ export default function FooterGlowWordmark({
   wordmark = ["Facet", "27"],
   className,
 }: FooterGlowWordmarkProps) {
+  const isBrandWordmark = wordmark.some((word) => BRAND_WORDMARK_TEST.test(word));
+
   return (
     <footer aria-label="Footer" className={`relative isolate overflow-clip text-foreground ${className ?? ""}`}>
       <div className="mx-auto w-[var(--container)]">
@@ -38,7 +43,9 @@ export default function FooterGlowWordmark({
                   <svg viewBox="0 0 12 12" aria-hidden="true" className="size-[13px]">
                     <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.6" />
                   </svg>
-                  <p>{brand}</p>
+                  <p>
+                    <BrandText text={brand} />
+                  </p>
                 </>
               )}
             </a>
@@ -60,20 +67,30 @@ export default function FooterGlowWordmark({
           ))}
         </div>
         <div className="mt-[clamp(2.5rem,5vw,4.5rem)] h-px bg-border" />
-        {copyright && <p className="relative z-10 py-5 text-[length:var(--text-label)] text-muted-foreground">{copyright}</p>}
+        {copyright && (
+          <p className="relative z-10 py-5 text-[length:var(--text-label)] text-muted-foreground">
+            <BrandText text={copyright} />
+          </p>
+        )}
       </div>
       {wordmark.length > 0 && (
         <FitText
           lines={[
             wordmark.map((part, index) => (
-              <Fragment key={index}>
+              <Fragment key={`${index}-${part}`}>
                 {index > 0 && " "}
-                <p className="inline">{part}</p>
+                <p className="inline">
+                  {isBrandWordmark ? <BrandText text={part} wordmark /> : part}
+                </p>
               </Fragment>
             )),
           ]}
           className="mx-auto w-[var(--container)] pb-[calc(var(--gutter)*0.4)]"
-          lineClassName="facet-wordmark -mt-[0.14em] pt-[0.14em] font-black leading-[0.78] tracking-[-0.01em]"
+          lineClassName={
+            isBrandWordmark
+              ? "font-[family-name:var(--font-wordmark)] -mt-[0.14em] pt-[0.14em] font-black leading-[0.78] tracking-[-0.01em] uppercase"
+              : "facet-wordmark -mt-[0.14em] pt-[0.14em] font-black leading-[0.78] tracking-[-0.01em]"
+          }
         />
       )}
     </footer>
